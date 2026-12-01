@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Birthday Surprise</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: "Trebuchet MS", sans-serif;
+      color: #773c61;
+      background: linear-gradient(135deg, #ffe5f0, #fff0f6 55%, #fce1ed);
+    }
+
+    .welcome {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      transition: opacity 450ms ease, transform 450ms ease, visibility 0s linear 450ms;
+    }
+
+    .welcome.is-dismissed {
+      visibility: hidden;
+      opacity: 0;
+      transform: scale(.97);
+      pointer-events: none;
+    }
+
+    .welcome-card {
+      width: min(92vw, 560px);
+      padding: 48px 24px;
+      text-align: center;
+      border: 1px solid #ffffffb3;
+      border-radius: 32px;
+      background: #fff9fcbb;
+      box-shadow: 0 18px 55px #c95c8730;
+      backdrop-filter: blur(8px);
+      animation: appear 700ms ease-out both;
+    }
+
+    .birthday {
+      position: relative;
+      z-index: 1;
+      display: none;
+      width: min(1100px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+      text-align: center;
+      animation: appear 700ms ease-out both;
+    }
+
+    .birthday.is-visible { display: block; }
+    .birthday.is-hidden { display: none; }
+
+    .birthday h1 {
+      margin: 8px 0 12px;
+      color: #d34f89;
+      font-size: clamp(2rem, 7vw, 3.8rem);
+      text-shadow: 0 3px 0 #ffffffa6;
+    }
+
+    .greeting {
+      max-width: 700px;
+      margin: 0 auto 24px;
+      font-size: clamp(1.05rem, 3.5vw, 1.3rem);
+      line-height: 1.7;
+    }
+
+    .gallery-next {
+      margin-top: 40px;
+      color: #fff;
+      background: #ed72a5;
+    }
+
+    .stage-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      display: none;
+      place-items: center;
+      overflow: hidden;
+      padding: 24px;
+    }
+
+    .stage-screen.is-visible {
+      display: grid;
+      animation: fade-in 550ms ease-out both;
+    }
+
+    .stage-card {
+      width: min(92vw, 680px);
+      padding: 48px 24px;
+      border: 1px solid #ffffffb3;
+      border-radius: 32px;
+      background: #fff9fcdd;
+      box-shadow: 0 18px 55px #c95c8730;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .stage-card h1 {
+      margin: 0 0 18px;
+      color: #d34f89;
+      font-size: clamp(2rem, 7vw, 3.4rem);
+      line-height: 1.2;
+    }
+
+    .stage-card p {
+      margin: 0 0 28px;
+      line-height: 1.6;
+    }
+
+    .quiz-buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      min-height: 60px;
+    }
+
+    .quiz-yes {
+      color: #fff;
+      background: #ed72a5;
+    }
+
+    .quiz-no {
+      position: fixed;
+      color: #a44f76;
+      background: #ffe0ed;
+      z-index: 5;
+      margin: 0;
+    }
+
+    .surprise-no {
+      position: fixed;
+      z-index: 6;
+      margin: 0;
+      color: #a44f76;
+      background: #ffe0ed;
+    }
+
+    .quiz-intro-card {
+      animation: appear 650ms ease-out both;
+    }
+
+    .letter-screen.is-visible {
+      display: block;
+      overflow-y: auto;
+      padding: 24px 16px;
+    }
+
+    .letter-card {
+      width: min(900px, 100%);
+      margin: 0 auto;
+      padding: clamp(24px, 6vw, 56px);
+      border: 1px solid #ffffffd1;
+      border-radius: 28px;
+      background: #fff9fcf2;
+      box-shadow: 0 18px 55px #c95c8730;
+      text-align: left;
+      line-height: 1.8;
+      animation: appear 650ms ease-out both;
+    }
+
+    .letter-card h1,
+    .letter-card h2 {
+      color: #c94f85;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .letter-card h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.8rem, 6vw, 2.8rem);
+    }
+
+    .letter-card h2 {
+      margin: 32px 0 12px;
+      font-size: clamp(1.25rem, 4vw, 1.7rem);
+    }
+
+    .letter-card p {
+      margin: 0 0 18px;
+      font-size: 1rem;
+      line-height: 1.85;
+    }
+
+    .letter-card .letter-subtitle,
+    .letter-card .letter-signoff {
+      text-align: center;
+    }
+
+    .letter-card .letter-subtitle {
+      color: #a64e78;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .letter-card .letter-signoff {
+      margin-top: 32px;
+      color: #a64e78;
+      font-weight: 700;
+    }
+
+    .letter-continue {
+      display: block;
+      margin: 28px auto 0;
+      color: #fff;
+      background: #ed72a5;
+    }
+
+    .fireworks-screen {
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 115%, #54313f 0, transparent 60%),
+        radial-gradient(ellipse at 50% -25%, #59415d 0, transparent 55%),
+        linear-gradient(145deg, #171827 0%, #292337 48%, #39293a 100%);
+    }
+
+    .fireworks-screen.is-visible { display: block; }
+
+    .fireworks-screen::before,
+    .fireworks-screen::after {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      content: "";
+      pointer-events: none;
+    }
+
+    .fireworks-screen::before {
+      opacity: .46;
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, #fff8df 99%, transparent),
+        radial-gradient(1.5px 1.5px at 78% 24%, #f5d6c6 99%, transparent),
+        radial-gradient(1px 1px at 62% 72%, #fff8df 99%, transparent),
+        radial-gradient(1.5px 1.5px at 25% 63%, #f5d6c6 99%, transparent),
+        radial-gradient(1px 1px at 90% 82%, #fff8df 99%, transparent);
+      background-size: 280px 250px, 360px 310px, 240px 290px, 330px 270px, 410px 360px;
+    }
+
+    .fireworks-screen::after {
+      inset: auto 0 0;
+      height: 28%;
+      background: linear-gradient(0deg, #2018278c, transparent);
+    }
+
+    .fireworks-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .fireworks-copy {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      width: 100%;
+      min-height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding: clamp(56px, 15vh, 130px) 20px clamp(48px, 12vh, 100px);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .by-the-way {
+      margin: 0;
+      color: #ffe8f4;
+      font-size: clamp(2rem, 8vw, 4.2rem);
+      text-shadow: 0 0 14px #ff8fc9, 0 0 36px #ff4db4;
+      animation: appear 650ms ease-out both;
+    }
+
+    .birthday-reveal {
+      max-width: 1000px;
+      margin: 0;
+      color: #fff6cf;
+      font-size: clamp(2.2rem, 9vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1.16;
+      text-wrap: balance;
+      text-shadow: 0 0 8px #fff, 0 0 20px #ffb3de, 0 0 42px #ff62c2, 0 0 76px #ff35a8;
+      opacity: 0;
+      transform: translateY(28px) scale(.92);
+      transition: opacity 900ms ease, transform 900ms cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .birthday-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      animation: birthday-glow 2.2s ease-in-out infinite alternate;
+    }
+
+    .quiz-start,
+    .quiz-next {
+      color: #fff;
+      background: #ed72a5;
+    }
+
+    .question-card {
+      width: min(92vw, 720px);
+    }
+
+    .question-number {
+      display: inline-block;
+      margin-bottom: 16px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      color: #a64e78;
+      background: #ffe5f0;
+      font-weight: 700;
+    }
+
+    .answer-options {
+      display: grid;
+      gap: 14px;
+      margin: 28px auto 20px;
+      max-width: 520px;
+    }
+
+    .answer-option {
+      width: 100%;
+      color: #95476e;
+      background: #fff0f6;
+      border: 2px solid #f4c2d6;
+      text-align: left;
+    }
+
+    .answer-option:hover,
+    .answer-option.is-selected {
+      color: #87395f;
+      background: #ffd9e9;
+      border-color: #e879a5;
+    }
+
+    .has-answered .answer-option.is-correct {
+      border-color: #69ae7b;
+      background: #e8f7eb;
+    }
+
+    .has-answered .answer-option.is-wrong {
+      border-color: #e28aa0;
+      background: #ffebef;
+    }
+
+    .answer-feedback {
+      margin: 0 auto 18px;
+      color: #a64e78;
+      font-weight: 700;
+    }
+
+    .quiz-next[hidden] { display: none; }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      align-items: start;
+      gap: 28px;
+      width: 100%;
+    }
+
+    .polaroid {
+      margin: 0;
+      padding: 12px 12px 18px;
+      border: 1px solid #f6c6d9;
+      border-radius: 5px;
+      background: #fffafd;
+      box-shadow: 0 10px 24px #a84c722b;
+      transform: rotate(var(--tilt, 0deg));
+      animation: photo-arrive 650ms cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: calc(var(--index, 0) * 90ms);
+    }
+
+    .polaroid:nth-child(even) { --tilt: 2deg; }
+    .polaroid:nth-child(odd) { --tilt: -2deg; }
+
+    .polaroid img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 2px;
+      background: #ffe8f1;
+      object-fit: cover;
+    }
+
+    .couple-frame img { aspect-ratio: 16 / 9; }
+
+    .polaroid figcaption {
+      padding-top: 12px;
+      color: #a64e78;
+      font-family: "Trebuchet MS", sans-serif;
+      font-size: .95rem;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      color: #d34f89;
+      font-size: clamp(2rem, 8vw, 3.2rem);
+    }
+
+    p {
+      margin: 0 0 32px;
+      font-size: clamp(1.05rem, 4vw, 1.35rem);
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      min-height: 54px;
+    }
+
+    button {
+      min-width: 120px;
+      padding: 14px 22px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 6px 16px #b84d7930;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    button:hover { transform: translateY(-3px) scale(1.04); }
+
+    #yes {
+      color: white;
+      background: #ed72a5;
+    }
+
+    #no {
+      color: #a44f76;
+      background: #ffe0ed;
+      z-index: 3;
+    }
+
+    .floaty {
+      position: fixed;
+      z-index: 0;
+      top: 105vh;
+      pointer-events: none;
+      opacity: 0;
+      animation: float-up var(--duration) linear infinite;
+      animation-delay: var(--delay);
+    }
+
+    .burst {
+      position: fixed;
+      z-index: 5;
+      pointer-events: none;
+      animation: burst 900ms ease-out forwards;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(14px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes birthday-glow {
+      from { text-shadow: 0 0 8px #fff, 0 0 20px #ffb3de, 0 0 42px #ff62c2, 0 0 76px #ff35a8; }
+      to { text-shadow: 0 0 12px #fff, 0 0 30px #fff0a8, 0 0 58px #ffbd52, 0 0 100px #ff69bd; }
+    }
+
+    @keyframes float-up {
+      10% { opacity: .7; }
+      90% { opacity: .7; }
+      to { opacity: 0; transform: translateY(-120vh) rotate(25deg); }
+    }
+
+    @keyframes photo-arrive {
+      from { opacity: 0; transform: translateY(28px) rotate(0) scale(.92); }
+      to { opacity: 1; transform: translateY(0) rotate(var(--tilt, 0deg)) scale(1); }
+    }
+
+    @keyframes burst {
+      to { opacity: 0; transform: translate(var(--x), var(--y)) scale(.4) rotate(35deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .birthday { padding: 36px 18px 48px; }
+      .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .polaroid { padding: 8px 8px 13px; }
+      .polaroid figcaption { font-size: .82rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="welcome">
+    <div class="welcome-card">
+      <h1>Hello Monisha! 💗</h1>
+      <p>Ready to see your birthday surprise? 🎁</p>
+      <div class="buttons">
+        <button id="yes" type="button">YES 💖</button>
+        <button id="no" type="button">NO 🙈</button>
+      </div>
+    </div>
+  </main>
+
+  <section class="birthday" id="birthday" aria-labelledby="birthday-title" aria-hidden="true">
+    <h1 id="birthday-title">HAPPY BIRTHDAY, MONISHA! 🎂💗</h1>
+    <p class="greeting">
+      You make every day a little brighter just by being you. May your birthday be filled
+      with all the love, laughter, and lovely little moments your heart can hold.
+      Keep shining, Monisha — you are so very loved! 💕
+    </p>
+    <div class="gallery">
+      <figure class="polaroid couple-frame" style="--index: 0">
+        <img src="couple-photo.jpeg" alt="A favorite couple photo">
+        <figcaption>One of my favorite moments with you 💗</figcaption>
+      </figure>
+      <figure class="polaroid" style="--index: 1">
+        <img src="photos/birthday-memory-01.jpeg" alt="A happy birthday memory">
+        <figcaption>Your smile makes everything brighter ✨</figcaption>
+      </figure>
+      <figure class="polaroid" style="--index: 2">
+        <img src="photos/birthday-memory-02.jpeg" alt="A sweet shared memory">
+        <figcaption>A memory wrapped in a little love 💕</figcaption>
+      </figure>
+      <figure class="polaroid" style="--index: 3">
+        <img src="photos/birthday-memory-03.jpeg" alt="A favorite moment">
+        <figcaption>Keep being your wonderful self 🌸</figcaption>
+      </figure>
+      <figure class="polaroid" style="--index: 4">
+        <img src="photos/birthday-memory-04.jpeg" alt="A favorite moment together">
+        <figcaption>One of my favorite moments with you 💗</figcaption>
+      </figure>
+      <figure class="polaroid" style="--index: 5">
+        <img src="photos/birthday-memory-05.jpeg" alt="A magical everyday moment">
+        <figcaption>You make ordinary days feel magical 🦋</figcaption>
+      </figure>
+      <figure class="polaroid" style="--index: 6">
+        <img src="photos/birthday-memory-06.jpeg" alt="A lovely memory">
+        <figcaption>A beautiful moment for a beautiful soul 🌷</figcaption>
+      </figure>
+      <figure class="polaroid" style="--index: 7">
+        <img src="photos/birthday-memory-07.jpeg" alt="A joyful memory together">
+        <figcaption>More laughter, love, and memories together 💖</figcaption>
+      </figure>
+      <figure class="polaroid" style="--index: 8">
+        <img src="photos/birthday-memory-08.jpeg" alt="A treasured moment">
+        <figcaption>The world is sweeter with you in it ✨</figcaption>
+      </figure>
+      <figure class="polaroid" style="--index: 9">
+        <img src="photos/birthday-memory-09.jpeg" alt="A birthday memory">
+        <figcaption>Your smile makes everything brighter ✨</figcaption>
+      </figure>
+    </div>
+    <button class="gallery-next" id="gallery-next" type="button">Continue to the quiz 🎀</button>
+  </section>
+
+  <section class="stage-screen" id="quiz-invitation" aria-labelledby="quiz-invitation-title" aria-hidden="true">
+    <div class="stage-card">
+      <h1 id="quiz-invitation-title">Monisha, are you ready to play a little quiz? 🧩💗</h1>
+      <p>A tiny birthday challenge, made just for you! 🎀</p>
+      <div class="quiz-buttons">
+        <button class="quiz-yes" id="quiz-yes" type="button">YES! Let's Play 💖</button>
+      </div>
+    </div>
+    <button class="quiz-no" id="quiz-no" type="button">NO 🙈</button>
+  </section>
+
+  <section class="stage-screen" id="quiz-intro" aria-labelledby="quiz-intro-title" aria-hidden="true">
+    <div class="stage-card quiz-intro-card">
+      <h1 id="quiz-intro-title">Yay, let's play! 🎉💗</h1>
+      <p>Your special birthday quiz is waiting. Get ready for a few fun questions and lots of smiles! 🧩✨</p>
+      <button class="quiz-start" id="quiz-start" type="button">Start the quiz 💖</button>
+    </div>
+  </section>
+
+  <section class="stage-screen" id="quiz-question" aria-labelledby="question-title" aria-hidden="true">
+    <div class="stage-card question-card">
+      <span class="question-number">Question 1 💗</span>
+      <h1 id="question-title">nin atra nanu first en antha kelde</h1>
+      <div class="answer-options" role="group" aria-label="Choose your answer">
+        <button class="answer-option" data-correct="true" type="button" aria-pressed="false">ning yaradru dove avna</button>
+        <button class="answer-option" data-correct="false" type="button" aria-pressed="false">hello yeg idira</button>
+      </div>
+      <p class="answer-feedback" id="question-feedback" role="status" aria-live="polite" hidden></p>
+      <button class="quiz-next" id="question-next" type="button" hidden>Next 💗</button>
+    </div>
+  </section>
+
+  <section class="stage-screen" id="quiz-next-screen" aria-labelledby="quiz-next-title" aria-hidden="true">
+    <div class="stage-card">
+      <h1 id="quiz-next-title">Question 1 complete! 🎉</h1>
+      <p>That was so sweet, Monisha 💗 More quiz fun is coming up!</p>
+      <button class="quiz-next" id="question-two-start" type="button">Next question 💗</button>
+    </div>
+  </section>
+
+  <section class="stage-screen" id="quiz-question-two" aria-labelledby="question-two-title" aria-hidden="true">
+    <div class="stage-card question-card">
+      <span class="question-number">Question 2 💗</span>
+      <h1 id="question-two-title">yav rhyme heli ninge propose madidde nanu</h1>
+      <div class="answer-options" id="question-two-options" role="group" aria-label="Choose your answer">
+        <button class="answer-option" data-correct="false" type="button" aria-pressed="false">you are my today and all my tomorrows</button>
+        <button class="answer-option" data-correct="true" type="button" aria-pressed="false">mukesh is suffering from fever, will you be my lover</button>
+      </div>
+      <p class="answer-feedback" id="question-two-feedback" role="status" aria-live="polite" hidden></p>
+      <button class="quiz-next" id="question-two-next" type="button" hidden>Next 💗</button>
+    </div>
+  </section>
+
+  <section class="stage-screen" id="quiz-question-two-complete" aria-labelledby="question-two-complete-title" aria-hidden="true">
+    <div class="stage-card">
+      <h1 id="question-two-complete-title">Question 2 complete! 🎉</h1>
+      <p>You’re doing great, Monisha! 💗</p>
+      <button class="quiz-next" id="question-three-start" type="button">Next question 💗</button>
+    </div>
+  </section>
+
+  <section class="stage-screen" id="quiz-question-three" aria-labelledby="question-three-title" aria-hidden="true">
+    <div class="stage-card question-card">
+      <span class="question-number">Question 3 💗</span>
+      <h1 id="question-three-title">how many times did you blocked me</h1>
+      <div class="answer-options" id="question-three-options" role="group" aria-label="Choose your answer">
+        <button class="answer-option" data-correct="true" type="button" aria-pressed="false">8</button>
+        <button class="answer-option" data-correct="false" type="button" aria-pressed="false">♾️</button>
+      </div>
+      <p class="answer-feedback" id="question-three-feedback" role="status" aria-live="polite" hidden></p>
+      <button class="quiz-next" id="question-three-next" type="button" hidden>Next 💗</button>
+    </div>
+  </section>
+
+  <section class="stage-screen" id="quiz-question-three-complete" aria-labelledby="question-three-complete-title" aria-hidden="true">
+    <div class="stage-card">
+      <h1 id="question-three-complete-title">wanna see what's next? 👀</h1>
+      <div class="quiz-buttons">
+        <button class="quiz-yes" id="surprise-yes" type="button">YES 💖</button>
+        <button class="surprise-no" id="surprise-no" type="button">NO 🙈</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage-screen letter-screen" id="next-surprise" aria-labelledby="next-surprise-title" aria-hidden="true">
+    <article class="letter-card">
+      <h1 id="next-surprise-title">𝓣𝓸 𝓜𝓸𝓷𝓲𝓼𝓱𝓪... ♡</h1>
+      <p class="letter-subtitle">𝓐 𝓵𝓮𝓽𝓽𝓮𝓻 𝓯𝓻𝓸𝓶 𝓜𝓸𝓱𝓪𝓷 ❤️‍🩹</p>
+      <p><em>Some memories never fade, some moments never return, and some people always remain a beautiful part of our story.</em> 🫶</p>
+
+      <p>Hii! Soda 🤓 yeg idiya, chanag idiya antha ankothini life nu enjoy madthaidiya antha bavisthini, nin thuba badlagidiya antha keli kushi aythu chanag odhthaidiya mane kelsa yalla madthaidiya then indipendent agi irod nu kalthidiya i am so happy for that😊.</p>
+
+      <p>Nam college days na nan thumba miss madkothini 🫶 ninu miss madkothairthiya ankothini but nan jasthi miss madkolode nin jothe kaldid kshana galna test alli ninu nan hinde kuthkondu nan benge pen alli chuchi nan shirt ink madthaididdu, nanu ninu nadkond bus stop ge ogthaididdu, ond divsa nadkond ogbekadre male banthu antha ramswamy hotel pakka ninthiddu, nanu ninu bus stop alli mathadtha ninthiddu its a evergreen memories for me ❤️‍🩹.</p>
+
+      <p>Nan yavaglu ninna first time mathadsidna nenskond iglu nagthairthini😂, adru nang ast meter yel inda bantho gothilla 😅 ang madidmel ontu college alli nanu ninu full famous agbitidvi 😅.</p>
+
+      <p>Then the most beautiful memory is nav trip ogiddu 🤌💝 1st year trip alli nin nanna block madidde ( sorry madskondidde😅) adrinda nav ibru time spend madok agilla but adru ninu nan mele swalpa possesive idde antha gothagiddu avaga, udupi toll alli new year celebrate madbekadre bhagya nan atra bandu 1 piece cake iskond ba anthale avaga nin avlge "avn en nin ganda na bekar ogi iskond ba nine" antha baithiya ninu avlge avat ontu nan full flat agbitidde 😊.</p>
+
+      <p>1st year alli ninu physics fail agid nodi nin yello matte vapas baralla antha nang full baya agbitittu amele pass madkond barthini andag nang samadana aythu 😮‍💨.</p>
+
+      <p>2nd year alli nanu ninu bus stop ge jotheli nadkond ogle illa ☹️ adh ond regret ide but nav 2nd year trip alli sakath agi enjoy madidvi 💝 adun ontu nan life time al mariyok sadya illa channage time spend madidvi ibruve sakkath ag ittu ninu ha trip alli nan jacket and nan crocs hakond idde but my bad luck nan atra iga eradu illa 😣 crocs na yaro kadhbitruuu😭😭 adu thirsodaga full depression ge ogbitidde ninnu ulskolok aglilla nin nenpnu ulskolo yogyathe ildang agoythala nange antha ansbidthu☹️.</p>
+
+      <p>Narsipurad inda maneg ogbekare ninna bannur thanka drop mado ase ittu kelid thaksna nin yello jagla madkond alle ildbidthiya antha baya agbittu ninna kelilla nanu 😶 adru ha 2 km ride alli nin jothe yavaglu inge beedhi beedhi suthbeku ansittu.</p>
+
+      <p>Adh admele bannur bandi habba dalli ibru jothe li ninthkond bandi nodthaididontu life time memory 🫶❤️‍🩹 adukke ha photo na innu jopana madkond itkondidini, thanks for dhruva ha photo click madidke ❤️ avattu aste nin jothe bannur beedhi beedhi suthbeku ansthittu ninna karde but ninu manel idini ig agalla ande ☹️.</p>
+
+      <p>Adru nam ibru jobi idi bannur clg ge ne ista ittu even sathvik sir kuda nav ibru ond agbeku antha ista padthaidru 😅 iglu cmg hudguru yaradru sikidre nin bagge vicharskothare 😅.</p>
+
+      <p>In ninna last nodidde march 18 2025 biology exam divsa avat ontu nange bhoomi ne biruk bitang agittu nange in yavattu ninna nodok agalvala nange antha sadya last month devika avr manel noddhe 'right person in wrong place' 😅 avattu nin jothe en mathadbeku antha gothaglilla full stun agbitidde 😅.</p>
+
+      <h2>𝓐 𝓯𝓮𝔀 𝔀𝓸𝓻𝓭𝓼 𝓯𝓻𝓸𝓶 𝓶𝔂 𝓱𝓮𝓪𝓻𝓽... ❤️‍🩹</h2>
+      <p>Nan feelings na nin atra express madi ivat ge 3 varsha 13 divsa aythu nin avat nan propose maddhag helid nodi nin yello opkothiya ankond idde marnege clg alli ninu nan jothe chanage mathadid nodi nin nange fix uh ankond idde but ninu sanje jo andid nodi thale ketogbidthu, adru marnege nan yak ast cheap agi nadkondno gothaglilla 😔 i am really sorry for that nan yavaglu adun nenskond regret padthairthini nan ang adbardagittu antha 😣.</p>
+
+      <p>Then nin block madidre ninna maribodneo ankond idde but adh nenp jasthi agoythu preethi nu jasthi agoythu adrinda nin kaili block madakolode ond ata agbitittu nange 😅, thumba maja barthaittu nange nin kaili block madskobekadre adre avag block adag agid maja e sala block adag illa 😶.</p>
+
+      <p>Nanna beda annoke ninu crt reason kodthairlilla but ond divsa kotte ninu ast udda type madi 😅 adh ontu pakka valid reason anusthu nan ninge right person alla antha 😶.</p>
+
+      <p>Nin helid yalla sathya ittu nanu nin bagge thilkolilla nin ista kasta gal enu antha kelilla then ninna enu special agi treat madlilla just as a friend tara ne treat madbitte and ninna kone thanka ulskothini anno nambike saha kodok aglilla 😔.</p>
+
+      <p>Nin ista kasta gal thilkoloke nange time eh siglilla because nan yavglu block madskoluve 🤦 ond sala block adre 3 thinglu unblock agthairllilla adrinda nam ibru madya conversation kammi aythu, and nange preethi madoke barlilla and preethi artha thilkolod jeevna kalithaidde but nin avattu kalsid msg alle gothagiddu preethi andre enu preethi eg madbeku antha ❤️‍🩹.</p>
+
+      <p>Then nanu future yochne madthairlilla then seriousness kuda irlilla thumba udafe agbitidde life alli but iga belitha belitha mane kasta gal andre enu jawabdari andre enu nambike andre enu antha artha agthythe.</p>
+
+      <p>Id yalla nange realise agoke swalpa time idithu but its ok bega ne realise agaythe agantha full seriousness illa life alli innu age tharle madkonde idini 😅 jasthi seriousness bandbitre mohan ge bele ne iralla mohan sathodang irthane.</p>
+
+      <h2>𝓜𝔂 𝓯𝓲𝓷𝓪𝓵 𝔀𝓸𝓻𝓭𝓼... 🫶</h2>
+      <p>And my final words thank for the good memories you gave to me 🫶❤️ nin illa andru id yavaglu nan jothe ne irutte, ningu ivyalla good memories antha ansidre nenp itko illa ansidre ket kansu antha marthbidu.</p>
+
+      <p>Inmel nanu ninna disturb madok baralla inobru na force madbardu annodu nang iga artha agthide. In nin padige nin iru nanu iga move on agok try madthini (try enu illa agle beku bere daari illa nange 😅).</p>
+
+      <p>En gotta you look beautiful on my phone wallpaper 🫶🤌 but adu permanent madkolo chance sikilla nange so bidu nin idunna odo astralli nin yalla photos delete madirthini 👍.</p>
+
+      <h2>𝓣𝓱𝓮 𝓵𝓪𝓼𝓽 𝓹𝓪𝓰𝓮... 📖</h2>
+      <p><strong>'ಇದು ನನ್ನ ಪುಸ್ತಕದ ಸುಂದರ ಅಧ್ಯಾಯದ ಕೊನೆಯ ಪುಟ. ಮುಂದೆ ಬರೆಯಲು ಖಾಲಿ ಹಾಳೆ ಉಂಟು ಆದರೆ ಈ ಸುಂದರವಾದ ಕಥೆ ಅರ್ಧಕ್ಕೆ ಮುಗಿದಿದೆ...'</strong></p>
+      <p class="letter-signoff"><em>— Mohan ♡</em></p>
+      <button class="letter-continue" id="letter-continue" type="button">One last surprise 🎆</button>
+    </div>
+  </section>
+
+  <section class="stage-screen fireworks-screen" id="birthday-fireworks" aria-labelledby="birthday-fireworks-title" aria-hidden="true">
+    <canvas class="fireworks-canvas" id="fireworks-canvas" aria-hidden="true"></canvas>
+    <div class="fireworks-copy">
+      <h1 class="by-the-way">By the way... 👀</h1>
+      <p class="birthday-reveal" id="birthday-fireworks-title">Happy Birthday Monisha 🤓👀💋.</p>
+    </div>
+  </section>
+
+  <script>
+    const welcome = document.querySelector(".welcome");
+    const birthday = document.querySelector("#birthday");
+    const noButton = document.querySelector("#no");
+    const yesButton = document.querySelector("#yes");
+    const galleryNextButton = document.querySelector("#gallery-next");
+    const quizInvitation = document.querySelector("#quiz-invitation");
+    const quizYesButton = document.querySelector("#quiz-yes");
+    const quizNoButton = document.querySelector("#quiz-no");
+    const quizIntro = document.querySelector("#quiz-intro");
+    const quizStartButton = document.querySelector("#quiz-start");
+    const quizQuestion = document.querySelector("#quiz-question");
+    const questionTwoStartButton = document.querySelector("#question-two-start");
+    const quizQuestionTwo = document.querySelector("#quiz-question-two");
+    const quizQuestionTwoComplete = document.querySelector("#quiz-question-two-complete");
+    const questionThreeStartButton = document.querySelector("#question-three-start");
+    const quizQuestionThree = document.querySelector("#quiz-question-three");
+    const quizQuestionThreeComplete = document.querySelector("#quiz-question-three-complete");
+    const surpriseYesButton = document.querySelector("#surprise-yes");
+    const surpriseNoButton = document.querySelector("#surprise-no");
+    const nextSurprise = document.querySelector("#next-surprise");
+    const letterContinueButton = document.querySelector("#letter-continue");
+    const birthdayFireworks = document.querySelector("#birthday-fireworks");
+    const fireworksCanvas = document.querySelector("#fireworks-canvas");
+    const birthdayReveal = document.querySelector("#birthday-fireworks-title");
+    const questionNextButton = document.querySelector("#question-next");
+    const questionTwoNextButton = document.querySelector("#question-two-next");
+    const questionThreeNextButton = document.querySelector("#question-three-next");
+    const quizNextScreen = document.querySelector("#quiz-next-screen");
+    const yesRect = () => yesButton.getBoundingClientRect();
+
+    function showBirthday() {
+      welcome.classList.add("is-dismissed");
+      welcome.setAttribute("aria-hidden", "true");
+      birthday.classList.add("is-visible");
+      birthday.setAttribute("aria-hidden", "false");
+      document.body.style.overflowY = "auto";
+    }
+
+    function showScreen(screen) {
+      screen.classList.add("is-visible");
+      screen.setAttribute("aria-hidden", "false");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showQuizInvitation() {
+      birthday.classList.remove("is-visible");
+      birthday.classList.add("is-hidden");
+      birthday.setAttribute("aria-hidden", "true");
+      document.body.append(quizNoButton);
+      showScreen(quizInvitation);
+      moveQuizNoButton();
+    }
+
+    function showQuizIntro() {
+      quizInvitation.classList.remove("is-visible");
+      quizInvitation.setAttribute("aria-hidden", "true");
+      quizNoButton.hidden = true;
+      showScreen(quizIntro);
+    }
+
+    function moveToScreen(currentScreen, nextScreen) {
+      currentScreen.classList.remove("is-visible");
+      currentScreen.setAttribute("aria-hidden", "true");
+      showScreen(nextScreen);
+    }
+
+    function moveNoButton() {
+      const buttonRect = noButton.getBoundingClientRect();
+      const previousX = buttonRect.left + buttonRect.width / 2;
+      const previousY = buttonRect.top + buttonRect.height / 2;
+      const margin = 12;
+      const maxX = Math.max(margin, innerWidth - buttonRect.width - margin);
+      const maxY = Math.max(margin, innerHeight - buttonRect.height - margin);
+      const yes = yesRect();
+      let x = margin;
+      let y = margin;
+
+      for (let attempt = 0; attempt < 30; attempt++) {
+        x = margin + Math.random() * (maxX - margin);
+        y = margin + Math.random() * (maxY - margin);
+        const avoidsYes =
+          x + buttonRect.width < yes.left - 12 ||
+          x > yes.right + 12 ||
+          y + buttonRect.height < yes.top - 12 ||
+          y > yes.bottom + 12;
+        const movedEnough = Math.hypot(x - previousX, y - previousY) > 90;
+
+        if (avoidsYes && movedEnough) break;
+      }
+
+      noButton.style.position = "fixed";
+      noButton.style.left = `${x}px`;
+      noButton.style.top = `${y}px`;
+      noButton.style.transition = "left 90ms ease-out, top 90ms ease-out";
+    }
+
+    document.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse") return;
+
+      const rect = noButton.getBoundingClientRect();
+      const closestX = Math.max(rect.left, Math.min(event.clientX, rect.right));
+      const closestY = Math.max(rect.top, Math.min(event.clientY, rect.bottom));
+      const distance = Math.hypot(event.clientX - closestX, event.clientY - closestY);
+
+      if (distance < 90) {
+        moveNoButton();
+      }
+    });
+
+    noButton.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      moveNoButton();
+    });
+
+    yesButton.addEventListener("click", showBirthday);
+    galleryNextButton.addEventListener("click", showQuizInvitation);
+    quizYesButton.addEventListener("click", showQuizIntro);
+    quizStartButton.addEventListener("click", () => moveToScreen(quizIntro, quizQuestion));
+    questionTwoStartButton.addEventListener("click", () => moveToScreen(quizNextScreen, quizQuestionTwo));
+    questionThreeStartButton.addEventListener("click", () => moveToScreen(quizQuestionTwoComplete, quizQuestionThree));
+    [
+      { section: quizQuestion, nextButton: questionNextButton },
+      { section: quizQuestionTwo, nextButton: questionTwoNextButton },
+      { section: quizQuestionThree, nextButton: questionThreeNextButton }
+    ].forEach(({ section, nextButton }) => {
+      const options = Array.from(section.querySelectorAll(".answer-option"));
+      options.forEach((button) => {
+        button.addEventListener("click", () => {
+          section.classList.add("has-answered");
+          options.forEach((option) => {
+            const selected = option === button;
+            option.classList.toggle("is-selected", selected);
+            option.classList.toggle("is-correct", selected && option.dataset.correct === "true");
+            option.classList.toggle("is-wrong", selected && option.dataset.correct !== "true");
+            option.setAttribute("aria-pressed", String(selected));
+          });
+          const feedback = section.querySelector(".answer-feedback");
+          feedback.textContent = button.dataset.correct === "true"
+            ? "Correct! 🎉💗"
+            : "Oops! Wrong answer 😂";
+          feedback.hidden = false;
+          nextButton.hidden = false;
+          nextButton.focus();
+        });
+      });
+    });
+    questionNextButton.addEventListener("click", () => moveToScreen(quizQuestion, quizNextScreen));
+    questionTwoNextButton.addEventListener("click", () => {
+      moveToScreen(quizQuestionTwo, quizQuestionTwoComplete);
+    });
+    questionThreeNextButton.addEventListener("click", () => {
+      quizQuestionThree.classList.remove("is-visible");
+      quizQuestionThree.setAttribute("aria-hidden", "true");
+      document.body.append(surpriseNoButton);
+      showScreen(quizQuestionThreeComplete);
+      moveSurpriseNoButton();
+    });
+    surpriseYesButton.addEventListener("click", () => {
+      surpriseNoButton.hidden = true;
+      moveToScreen(quizQuestionThreeComplete, nextSurprise);
+    });
+    letterContinueButton.addEventListener("click", () => {
+      nextSurprise.classList.remove("is-visible");
+      nextSurprise.setAttribute("aria-hidden", "true");
+      showScreen(birthdayFireworks);
+      startFireworks(fireworksCanvas);
+      window.setTimeout(() => birthdayReveal.classList.add("is-visible"), 1400);
+    });
+
+    function startFireworks(canvas) {
+      if (canvas.dataset.running === "true") return;
+      canvas.dataset.running = "true";
+      const context = canvas.getContext("2d");
+      if (!context) {
+        console.error("Could not start the birthday fireworks animation.");
+        return;
+      }
+
+      const particles = [];
+      const colors = ["#ff5ebc", "#ffd166", "#66e3ff", "#a9ff8f", "#c79bff", "#ff8b67", "#fff3a6"];
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let width = 0;
+      let height = 0;
+      let animationFrame = 0;
+      let active = true;
+
+      function resizeCanvas() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.6);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
+
+      function burst() {
+        const x = width * (.12 + Math.random() * .76);
+        const y = height * (.12 + Math.random() * .5);
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const count = 52 + Math.floor(Math.random() * 30);
+
+        for (let index = 0; index < count; index++) {
+          const angle = Math.PI * 2 * index / count + Math.random() * .12;
+          const speed = 1.2 + Math.random() * 4.2;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 45 + Math.random() * 35,
+            age: 0,
+            size: 1.5 + Math.random() * 2.2,
+            color
+          });
+        }
+      }
+
+      function draw() {
+        context.clearRect(0, 0, width, height);
+        for (let index = particles.length - 1; index >= 0; index--) {
+          const particle = particles[index];
+          particle.age++;
+          particle.x += particle.vx;
+          particle.y += particle.vy;
+          particle.vx *= .985;
+          particle.vy = particle.vy * .985 + .035;
+
+          context.globalAlpha = Math.max(0, 1 - particle.age / particle.life);
+          context.fillStyle = particle.color;
+          context.shadowBlur = 14;
+          context.shadowColor = particle.color;
+          context.beginPath();
+          context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+          context.fill();
+          if (particle.age >= particle.life) particles.splice(index, 1);
+        }
+        context.globalAlpha = 1;
+        context.shadowBlur = 0;
+        if (active) animationFrame = window.requestAnimationFrame(draw);
+      }
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+      burst();
+      if (reducedMotion) {
+        window.setTimeout(() => {
+          active = false;
+          window.cancelAnimationFrame(animationFrame);
+          particles.length = 0;
+          context.clearRect(0, 0, width, height);
+          window.removeEventListener("resize", resizeCanvas);
+        }, 2000);
+        draw();
+        return;
+      }
+
+      window.setInterval(burst, 520);
+      draw();
+    }
+
+    function moveSurpriseNoButton() {
+      const rect = surpriseNoButton.getBoundingClientRect();
+      const margin = 12;
+      const maxX = Math.max(margin, window.innerWidth - rect.width - margin);
+      const maxY = Math.max(margin, window.innerHeight - rect.height - margin);
+      const yes = surpriseYesButton.getBoundingClientRect();
+      const candidates = [];
+
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const x = margin + Math.random() * (maxX - margin);
+        const y = margin + Math.random() * (maxY - margin);
+        const avoidsYes =
+          x + rect.width < yes.left - 16 ||
+          x > yes.right + 16 ||
+          y + rect.height < yes.top - 16 ||
+          y > yes.bottom + 16;
+        if (avoidsYes) candidates.push({ x, y });
+      }
+
+      const destination = candidates.length
+        ? candidates[Math.floor(Math.random() * candidates.length)]
+        : { x: margin, y: margin };
+      surpriseNoButton.style.left = `${destination.x}px`;
+      surpriseNoButton.style.top = `${destination.y}px`;
+      surpriseNoButton.style.transition = "left 80ms ease-out, top 80ms ease-out";
+    }
+
+    document.addEventListener("pointermove", (event) => {
+      if (quizQuestionThreeComplete.getAttribute("aria-hidden") !== "false" || event.pointerType !== "mouse") return;
+
+      const rect = surpriseNoButton.getBoundingClientRect();
+      const closestX = Math.max(rect.left, Math.min(event.clientX, rect.right));
+      const closestY = Math.max(rect.top, Math.min(event.clientY, rect.bottom));
+      if (Math.hypot(event.clientX - closestX, event.clientY - closestY) < 95) {
+        moveSurpriseNoButton();
+      }
+    });
+
+    surpriseNoButton.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      moveSurpriseNoButton();
+    });
+
+    function moveQuizNoButton() {
+      const rect = quizNoButton.getBoundingClientRect();
+      const margin = 12;
+      const maxX = Math.max(margin, window.innerWidth - rect.width - margin);
+      const maxY = Math.max(margin, window.innerHeight - rect.height - margin);
+      const yes = quizYesButton.getBoundingClientRect();
+      const candidates = [];
+
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const x = margin + Math.random() * (maxX - margin);
+        const y = margin + Math.random() * (maxY - margin);
+        const avoidsYes =
+          x + rect.width < yes.left - 16 ||
+          x > yes.right + 16 ||
+          y + rect.height < yes.top - 16 ||
+          y > yes.bottom + 16;
+        if (avoidsYes) candidates.push({ x, y });
+      }
+
+      const destination = candidates.length
+        ? candidates[Math.floor(Math.random() * candidates.length)]
+        : {
+            x: Math.max(margin, Math.min(maxX, window.innerWidth - rect.right + rect.left)),
+            y: Math.max(margin, Math.min(maxY, window.innerHeight - rect.bottom + rect.top))
+          };
+
+      quizNoButton.style.position = "fixed";
+      quizNoButton.style.left = `${destination.x}px`;
+      quizNoButton.style.top = `${destination.y}px`;
+      quizNoButton.style.transition = "left 80ms ease-out, top 80ms ease-out";
+    }
+
+    document.addEventListener("pointermove", (event) => {
+      if (!quizInvitation.classList.contains("is-visible") || event.pointerType !== "mouse") return;
+
+      const rect = quizNoButton.getBoundingClientRect();
+      const closestX = Math.max(rect.left, Math.min(event.clientX, rect.right));
+      const closestY = Math.max(rect.top, Math.min(event.clientY, rect.bottom));
+      if (Math.hypot(event.clientX - closestX, event.clientY - closestY) < 95) {
+        moveQuizNoButton();
+      }
+    });
+
+    quizNoButton.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      moveQuizNoButton();
+    });
+
+    ["💗", "💕", "✨", "💖", "🦋", "🌸", "✦", "♡", "💞", "✧", "🌷", "🦋"].forEach((symbol, index) => {
+      const decoration = document.createElement("span");
+      decoration.className = "floaty";
+      decoration.textContent = symbol;
+      decoration.style.left = `${(index * 13 + 5) % 100}%`;
+      decoration.style.fontSize = `${18 + (index % 3) * 9}px`;
+      decoration.style.setProperty("--duration", `${8 + (index % 4) * 2}s`);
+      decoration.style.setProperty("--delay", `${-index * 1.4}s`);
+      document.body.append(decoration);
+    });
+  </script>
+</body>
+</html>
